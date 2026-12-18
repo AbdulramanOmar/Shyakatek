@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://shop.akarstudio.store/api";
 
 const api = axios.create({
   baseURL: API_URL,
@@ -31,7 +31,10 @@ api.interceptors.response.use(
       localStorage.removeItem("role");
 
       const currentPath = window.location.pathname;
-      if (currentPath.startsWith("/dashboard") && currentPath !== "/dashboard/login") {
+      if (
+        currentPath.startsWith("/dashboard") &&
+        currentPath !== "/dashboard/login"
+      ) {
         window.location.href = "/dashboard/login";
       } else if (
         currentPath === "/profile" ||
@@ -42,7 +45,7 @@ api.interceptors.response.use(
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 // =================== Products ===================
@@ -94,7 +97,13 @@ export const addProduct = async (formData: FormData) => {
   return response.data;
 };
 
-export const updateProduct = async ({ id, formData }: { id: string; formData: FormData }) => {
+export const updateProduct = async ({
+  id,
+  formData,
+}: {
+  id: string;
+  formData: FormData;
+}) => {
   const response = await api.put(`/products/${id}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
@@ -106,7 +115,10 @@ export const deleteProduct = async (id: string) => {
   return response.data;
 };
 
-export const addProductReview = async (id: string, reviewData: { rating: number; comment: string }) => {
+export const addProductReview = async (
+  id: string,
+  reviewData: { rating: number; comment: string },
+) => {
   const response = await api.post(`/products/${id}/reviews`, reviewData);
   return response.data;
 };
@@ -148,15 +160,22 @@ export const updateOrderStatus = async (id: string, status: string) => {
   return response.data;
 };
 
-export const updateOrderPaymentStatus = async (id: string, paymentStatus: string) => {
-  const response = await api.put(`/orders/${id}/payment-status`, { paymentStatus });
+export const updateOrderPaymentStatus = async (
+  id: string,
+  paymentStatus: string,
+) => {
+  const response = await api.put(`/orders/${id}/payment-status`, {
+    paymentStatus,
+  });
   return response.data;
 };
 
 // =================== Payments (Stripe) ===================
 
 export const createCheckoutSession = async (orderId: string) => {
-  const response = await api.post("/payments/create-checkout-session", { orderId });
+  const response = await api.post("/payments/create-checkout-session", {
+    orderId,
+  });
   return response.data; // { url, sessionId }
 };
 

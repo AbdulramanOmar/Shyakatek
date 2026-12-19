@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import star from "../assets/star.png";
 import halfStar from "../assets/half-star.png";
@@ -31,22 +32,47 @@ const ProductCard = ({
     ? Math.round((price - (price * discount) / 100) * 100) / 100
     : price;
 
+  const imgSrc = image || "/shop.png";
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [imgSrc]);
+
   return (
-    <div className="group bg-white rounded-[20px] border border-[#0000000f] p-3 hover:shadow-lg hover:border-black/20 transition-all duration-300">
+    <div className="group bg-white rounded-[20px] border border-[#0000000f] p-3 hover:shadow-lg hover:border-black/20 transition-all duration-300 animate-fadeIn">
       <Link to={`/product/${_id}`} className="block">
         <div className="relative overflow-hidden rounded-[16px] bg-primary aspect-square mb-3">
+          {!imgLoaded && (
+            <div className="absolute inset-0 skeleton-shimmer z-0" />
+          )}
           <img
-            src={image || "/shop.png"}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            ref={imgRef}
+            src={imgSrc}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setImgLoaded(true)}
+            onError={(e) => {
+              e.currentTarget.src = "/shop.png";
+              setImgLoaded(true);
+            }}
+            className={`relative z-10 w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
             alt={title}
           />
           {discount && discount > 0 ? (
-            <span className="absolute top-2.5 right-2.5 bg-[#FF3333] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
+            <span className="absolute top-2.5 right-2.5 z-20 bg-[#FF3333] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
               خصم %{discount}
             </span>
           ) : null}
           {soldCount && soldCount > 0 ? (
-            <span className="absolute top-2.5 left-2.5 bg-black/85 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+            <span className="absolute top-2.5 left-2.5 z-20 bg-black/85 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
               بيع {soldCount}×
             </span>
           ) : null}

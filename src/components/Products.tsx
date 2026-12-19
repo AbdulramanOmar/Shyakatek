@@ -1,4 +1,5 @@
 import ProductCard from "./ProductCard";
+import { ProductCardSkeleton } from "./ProductSkeleton";
 import { FiShoppingBag } from "react-icons/fi";
 
 interface ProductCardProps {
@@ -18,23 +19,13 @@ interface ProductsProps {
   onRetry?: () => void;
 }
 
-// Skeleton loader for product cards
-const ProductSkeleton = () => (
-  <div className="min-w-[172px] max-w-[172px] lg:max-w-[300px] mb-5 animate-pulse">
-    <div className=" w-[170px] h-[170px]  md:min-w-[300px] md:h-[300px] aspect-square bg-gray-200 rounded-[20px] mb-2" />
-    <div className="h-5 bg-gray-200 rounded-lg w-3/4 mb-2" />
-    <div className="h-4 bg-gray-200 rounded-lg w-1/2 mb-2" />
-    <div className="h-6 bg-gray-200 rounded-lg w-1/3" />
-  </div>
-);
-
 const Products = ({ products, isLoading, isError, onRetry }: ProductsProps) => {
   if (isLoading) {
     return (
       <section className="py-5 lg:py-10">
-        <div className="grid grid-cols-2 md:grid-cols-3  gap-1">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <ProductSkeleton key={i} />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
           ))}
         </div>
       </section>

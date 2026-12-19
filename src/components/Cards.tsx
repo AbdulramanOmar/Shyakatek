@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import ProductCard from "./ProductCard";
+import { ProductCardSkeleton } from "./ProductSkeleton";
 import { FiArrowLeft } from "react-icons/fi";
 
 interface ProductCardProps {
@@ -19,6 +20,8 @@ interface CardProps {
   products: ProductCardProps[];
   viewAllLink?: string;
   emptyMessage?: string;
+  isLoading?: boolean;
+  skeletonCount?: number;
 }
 
 const Cards = ({
@@ -27,6 +30,8 @@ const Cards = ({
   products,
   viewAllLink = "/shop",
   emptyMessage = "لا توجد منتجات في هذا القسم حالياً",
+  isLoading = false,
+  skeletonCount = 4,
 }: CardProps) => {
   return (
     <section className="container py-6">
@@ -48,7 +53,13 @@ const Cards = ({
         </Link>
       </div>
 
-      {!products || products.length === 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {Array.from({ length: skeletonCount }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : !products || products.length === 0 ? (
         <div className="bg-primary border border-dashed border-black/15 rounded-[20px] py-12 text-center text-sm text-gray-500">
           {emptyMessage}
         </div>

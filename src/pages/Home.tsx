@@ -8,6 +8,7 @@ import Newsletter from "../components/Newsletter";
 import Testimenioals from "../components/Testimenioals";
 import Types from "../components/Types";
 import ProductCard from "../components/ProductCard";
+import { ProductCardSkeleton } from "../components/ProductSkeleton";
 
 type ShowcaseTab = "bestSellers" | "newArrivals" | "highestRated" | "specialOffers";
 
@@ -105,15 +106,14 @@ export default function Home() {
         </div>
       </section>
 
-  {!isLoading && (
-        
-          <Cards
-            title="الأكثر مبيعاً"
-            subtitle="القطع الأكثر طلباً وشراءً من عملائنا"
-            products={bestSellers}
-            viewAllLink="/shop"
-            emptyMessage="لا توجد مبيعات مسجلة حتى الآن"
-          />)}
+      <Cards
+        title="الأكثر مبيعاً"
+        subtitle="القطع الأكثر طلباً وشراءً من عملائنا"
+        products={bestSellers}
+        isLoading={isLoading}
+        viewAllLink="/shop"
+        emptyMessage="لا توجد مبيعات مسجلة حتى الآن"
+      />
           
       {/* 3. Shop by Category (4 Clean Studio Cards with Real Counts) */}
       <Types categoryCounts={categoryCounts} />
@@ -148,15 +148,14 @@ export default function Home() {
           </div>
         </Link>
       </section>
-  {!isLoading && (
-        
-             <Cards
-            title="الأعلى تقييماً"
-            subtitle="منتجات نالت أعلى تقييمات وإعجاب المتسوقين"
-            products={highestRated}
-            viewAllLink="/shop?sortBy=review&sortOrder=desc"
-            emptyMessage="لا توجد منتجات مقيمة حتى الآن"
-          />)}
+      <Cards
+        title="الأعلى تقييماً"
+        subtitle="منتجات نالت أعلى تقييمات وإعجاب المتسوقين"
+        products={highestRated}
+        isLoading={isLoading}
+        viewAllLink="/shop?sortBy=review&sortOrder=desc"
+        emptyMessage="لا توجد منتجات مقيمة حتى الآن"
+      />
       {/* 5. Three-Column Lifestyle & Collection Cards */}
       <section className="container py-8 sm:py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
@@ -261,10 +260,7 @@ export default function Home() {
         {isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-primary rounded-[20px] h-[340px] animate-pulse"
-              />
+              <ProductCardSkeleton key={i} />
             ))}
           </div>
         ) : tabProducts.length === 0 ? (
@@ -294,19 +290,16 @@ export default function Home() {
       <hr className="container border border-[#0000000f]" />
 
       {/* 7. Real Dedicated Sections: Best Sellers, Highest Rated, Special Offers */}
-      {!isLoading && (
+      {(isLoading || specialOffers.length > 0) && (
         <>
-          {specialOffers.length > 0 && (
-            <>
-              <Cards
-                title="عروض وخصومات"
-                subtitle="اغتنم الخصومات الحصرية قبل نفاد الكمية"
-                products={specialOffers}
-                viewAllLink="/shop?hasDiscount=true"
-              />
-              <hr className="container border border-[#0000000f]" />
-            </>
-          )}
+          <Cards
+            title="عروض وخصومات"
+            subtitle="اغتنم الخصومات الحصرية قبل نفاد الكمية"
+            products={specialOffers}
+            isLoading={isLoading}
+            viewAllLink="/shop?hasDiscount=true"
+          />
+          <hr className="container border border-[#0000000f]" />
         </>
       )}
 

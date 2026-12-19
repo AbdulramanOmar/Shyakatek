@@ -8,8 +8,9 @@ import { FaCheck } from "react-icons/fa6";
 import { useDispatch } from "react-redux";
 import { addItem } from "../store/cart/cartSlice";
 import riyal from "../assets/riyal.svg";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import TestimenioalsCard from "../components/TestimenioalsCard";
+import { ProductDetailsSkeleton } from "../components/ProductSkeleton";
 
 const productDetailNavabr = [
   { id: 1, title: "مواصفات المنتج" },
@@ -36,16 +37,20 @@ const ProductDetails = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("");
+  const [mainImgLoaded, setMainImgLoaded] = useState<boolean>(false);
+  const mainImgRef = useRef<HTMLImageElement | null>(null);
   const dispatch = useDispatch();
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     setProductDetail(1);
     setOpenIndex(0);
     setSelectedImage("");
     setSelectedSize("");
+    setMainImgLoaded(false);
   }, [id]);
 
   const [rating, setRating] = useState<number>(5);
@@ -78,12 +83,18 @@ const ProductDetails = () => {
 
   const { data: product, isLoading, isError } = useProduct(id || "");
 
+  const activeMainImage = selectedImage || product?.image || "/shop.png";
+
+  useEffect(() => {
+    if (mainImgRef.current?.complete && mainImgRef.current.naturalWidth > 0) {
+      setMainImgLoaded(true);
+    } else {
+      setMainImgLoaded(false);
+    }
+  }, [activeMainImage]);
+
   if (isLoading) {
-    return (
-      <section className="container text-center py-20 mt-10 lg:mt-24">
-        <h2 className="text-2xl font-bold animate-pulse">جاري التحميل...</h2>
-      </section>
-    );
+    return <ProductDetailsSkeleton />;
   }
 
   if (isError || !product) {
@@ -113,10 +124,9 @@ const ProductDetails = () => {
     product.images?.length > 0
       ? [product.image, ...product.images.filter((img: string) => img && img !== product.image)].slice(0, 4)
       : [product.image].filter(Boolean);
-  const activeMainImage = selectedImage || product.image || "/shop.png";
 
   return (
-    <section className="container mt-10 lg:mt-24 py-10">
+    <section className="container mt-10 lg:mt-24 py-10 animate-fadeIn">
       <div className="flex flex-col lg:flex-row py-5 gap-5 lg:gap-10">
         {/* صور المنتج */}
         <div className="flex flex-[50%] flex-col-reverse lg:flex-row items-center gap-4">
@@ -127,17 +137,30 @@ const ProductDetails = () => {
                 src={img}
                 alt={product.title}
                 onClick={() => setSelectedImage(img)}
-                className={`sm:w-[130px] w-[100px] sm:h-[130px] h-[100px] object-cover rounded-[20px] cursor-pointer border transition-opacity ${
+                className={`sm:w-[130px] w-[100px] sm:h-[130px] h-[100px] object-cover rounded-[20px] cursor-pointer border bg-primary transition-opacity ${
                   activeMainImage === img ? "border-black opacity-100" : "border-primary hover:opacity-80"
                 }`}
               />
             ))}
           </div>
-          <img
-            src={activeMainImage}
-            alt={product.title}
-            className="w-[440px] h-[440px] object-cover rounded-[20px]"
-          />
+          <div className="relative w-full max-w-[440px] aspect-square lg:w-[440px] lg:h-[440px] rounded-[20px] overflow-hidden bg-primary">
+            {!mainImgLoaded && (
+              <div className="absolute inset-0 skeleton-shimmer z-0" />
+            )}
+            <img
+              ref={mainImgRef}
+              src={activeMainImage}
+              alt={product.title}
+              onLoad={() => setMainImgLoaded(true)}
+              onError={(e) => {
+                e.currentTarget.src = "/shop.png";
+                setMainImgLoaded(true);
+              }}
+              className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 ${
+                mainImgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </div>
         </div>
 
         {/* تفاصيل المنتج */}

@@ -32,6 +32,7 @@ export const useProducts = (filters: ProductFilters = {}) => {
   return useQuery({
     queryKey: ["products", filters],
     queryFn: () => fetchProducts(filters),
+    staleTime: 60 * 1000,
   });
 };
 
@@ -39,6 +40,7 @@ export const useFilterOptions = () => {
   return useQuery({
     queryKey: ["filterOptions"],
     queryFn: fetchFilterOptions,
+    staleTime: 5 * 60 * 1000,
   });
 };
 
@@ -46,6 +48,7 @@ export const useHomeSections = () => {
   return useQuery({
     queryKey: ["homeSections"],
     queryFn: fetchHomeSections,
+    staleTime: 60 * 1000,
   });
 };
 
@@ -54,6 +57,7 @@ export const useProduct = (id: string) => {
     queryKey: ["products", id],
     queryFn: () => fetchProductById(id),
     enabled: !!id,
+    staleTime: 60 * 1000,
   });
 };
 
